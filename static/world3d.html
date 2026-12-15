@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnergyWise 3D · Smart Energy Optimizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#E8EEFF;--mu:#98A8CF;--am:#FFC24B;--te:#3DD6C3;--em:#FF6F59;--bl:#6FA8FF;--pu:#A592FF;--pe:#FF965A;--ln:rgba(160,185,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#070c24;color:var(--ink);font:400 14px/1.5 'DM Sans',system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#nav{position:fixed;left:14px;top:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 500px)}
+#nav .br{font:800 18px 'Bricolage Grotesque',sans-serif;margin-right:8px;text-shadow:0 2px 14px #000}
+#nav button{background:rgba(10,16,44,.75);color:var(--ink);border:1px solid var(--ln);border-radius:999px;padding:7px 13px;font:600 13px 'DM Sans';cursor:pointer;backdrop-filter:blur(8px)}
+#nav button.on{background:var(--am);color:#2a1a00;border-color:var(--am)}
+#hint{position:fixed;left:16px;bottom:12px;color:var(--mu);font-size:12px;z-index:5;text-shadow:0 1px 8px #000}
+#P{position:fixed;right:14px;top:14px;bottom:14px;width:440px;overflow:auto;padding:20px;z-index:5;background:rgba(10,16,44,.84);border:1px solid var(--ln);border-radius:18px;backdrop-filter:blur(10px)}
+#tip{position:fixed;display:none;z-index:9;pointer-events:none;background:#17214A;border:1px solid #3A4A86;border-radius:8px;padding:5px 9px;font-size:12px}
+h1{font:800 28px/1.1 'Bricolage Grotesque',sans-serif;margin:6px 0 8px;letter-spacing:-.02em}
+h2{font:700 17px 'Bricolage Grotesque',sans-serif;margin:20px 0 6px}
+h3{margin:0 0 4px;font-size:15px}
+p{margin:0 0 8px}.chap{color:var(--te);font-weight:600;font-size:13px}.story,.mu,small,.cap{color:var(--mu)}.cap{font-size:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0}
+.m{--a:var(--te);border-left:3px solid var(--a);background:rgba(20,29,64,.65);border-radius:10px;padding:10px 12px}
+.m b{display:block;font-size:12px;color:var(--mu);font-weight:600}
+.m i{display:block;font:800 23px 'Bricolage Grotesque',sans-serif}
+.te{--a:var(--te)}.bl{--a:var(--bl)}.pe{--a:var(--pe)}.pu{--a:var(--pu)}.em{--a:var(--em)}.am{--a:var(--am)}
+.sp{border-left:3px solid var(--em);background:rgba(255,111,89,.09);border-radius:10px;padding:12px 14px;margin:14px 0}
+.sp.calm{border-color:var(--te);background:rgba(61,214,195,.09)}
+.sc{background:rgba(20,29,64,.65);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f label{font-size:12px;color:var(--mu)}
+input,select{width:100%;background:#0d1634;color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:7px 8px;font:inherit;margin-top:3px}
+.bt{width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;background:var(--am);color:#2a1a00;font:700 14px 'DM Sans';cursor:pointer}
+.bt-sec{width:100%;margin-top:8px;padding:7px 10px;border:1px solid var(--ln);border-radius:8px;background:rgba(20,29,64,.7);color:var(--te);font:600 12px 'DM Sans';cursor:pointer}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.pill{background:#141d40;border:1px solid var(--ln);border-radius:999px;padding:3px 9px;font-size:11px;color:var(--ink)}
+.tw{overflow:auto;max-height:240px;border:1px solid var(--ln);border-radius:10px;margin:6px 0}
+table{border-collapse:collapse;font-size:12px;width:100%}th,td{padding:5px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--ln)}
+th{position:sticky;top:0;background:#141d40}td:first-child,th:first-child{text-align:left}
+.clock{display:flex;align-items:center;gap:8px;margin:12px 0 4px}.clock input{flex:1;accent-color:var(--am);padding:0}
+.clock button{width:34px;height:34px;border-radius:50%;border:0;background:var(--am);color:#2a1a00;cursor:pointer;flex:none}
+#ck{font:800 22px 'Bricolage Grotesque';min-width:58px}.tag{border:1px solid;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.big{font:800 46px 'Bricolage Grotesque',sans-serif;line-height:1}.err{border:1px solid var(--em);border-radius:10px;padding:12px;margin:12px 0}
+code{background:#141d40;padding:1px 5px;border-radius:5px}.ft{margin-top:24px;text-align:center;color:var(--mu);font-size:12px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:820px){#nav{max-width:none;left:8px;top:8px}#nav .br,#hint{display:none}#P{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:46vh}}
+</style></head><body>
+<canvas id="c" aria-label="3D energy world: drag to look around, scroll to zoom"></canvas>
+<nav id="nav" aria-label="Chapters"></nav>
+<div id="hint">Drag to look around · scroll to zoom · ← → to travel · hover a bar for its value</div>
+<aside id="P" aria-live="polite"></aside><div id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),J=(u,o)=>fetch(u,o).then(r=>r.json()),pad2=n=>String(n).padStart(2,'0');
+const N=(v,d=0)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const C={teal:0x3DD6C3,blue:0x6FA8FF,yellow:0xFFC24B,ember:0xFF6F59,purple:0xA592FF},RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NAV=['🏠 The house','🔍 The problem','🔮 The forecast and fix','🧠 The brain','🗂️ The archive'],DIST=[42,44,36,48,38];
+const DAY_NAMES=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday (Weekend)','Sunday (Weekend)'];
+
+/* ---------- 3D scene ---------- */
+const cv=$('#c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,700);
+sc.background=new THREE.Color(0x0a1030);sc.fog=new THREE.Fog(0x0a1030,90,330);
+sc.add(new THREE.HemisphereLight(0x8aa4ff,0x0a1030,.95));
+const dl=new THREE.DirectionalLight(0xffe0b0,.6);dl.position.set(20,40,30);sc.add(dl);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(900,320),mat(0x0b1330,{roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.set(140,-.02,0);sc.add(gr);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(290,4),mat(0x16224f));road.rotation.x=-Math.PI/2;road.position.set(140,0,0);sc.add(road);
+const sp=[];for(let i=0;i<600;i++)sp.push(Math.random()*600-120,25+Math.random()*130,-130-Math.random()*90);
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:1.3,fog:false,transparent:true}));sc.add(stars);
+const sun=new THREE.Mesh(new THREE.SphereGeometry(2.4,24,16),new THREE.MeshBasicMaterial({color:0xFFD36B,fog:false}));sc.add(sun);
+const stops=[0x2A3A74,0xFFC24B,0xFF6F59].map(h=>new THREE.Color(h));
+const heat=t=>{t=Math.max(0,Math.min(1,t))*2;const i=Math.min(1,Math.floor(t));return stops[i].clone().lerp(stops[i+1],t-i)};
+let pick=[];
+
+function label(g,t,x,y,z,s=1){const c=document.createElement('canvas');c.width=1024;c.height=128;const k=c.getContext('2d');
+ k.font="600 56px 'DM Sans',sans-serif";k.fillStyle='#E8EEFF';k.textAlign='center';k.shadowColor='#000';k.shadowBlur=10;k.fillText(t,512,80);
+ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,fog:false}));q.scale.set(8*s,s,1);q.position.set(x,y,z);g.add(q)}
+
+function bar(g,x,z,w,h,c,tip,d=w){h=Math.max(h,.06);const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,{roughness:.5,emissive:c,emissiveIntensity:.28}));
+ m.position.set(x,h/2,z);m.userData.tip=tip;g.add(m);pick.push(m);return m}
+
+function row(g,v,o){const n=v.length,mx=o.max||Math.max(...v,1e-9),bw=o.w/n;
+ const m=v.map((y,i)=>{const x=o.cx-o.w/2+bw*(i+.5);if(o.lab)label(g,o.lab[i],x,-.9,o.cz+2.4,.7);
+  return bar(g,x,o.cz,bw*.78,Math.abs(y)/mx*o.H,o.c(y/mx,i),o.tip(i,y),Math.min(bw*.78,2.4))});
+ label(g,o.t,o.cx,o.H+1.8,o.cz,1.05);return m}
+
+function tube(g,pts,c){g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),400,.1,5),new THREE.MeshBasicMaterial({color:c})))}
+
+const ST=NAV.map((n,i)=>{const g=new THREE.Group();g.position.x=i*70;sc.add(g);
+ const p=new THREE.Mesh(new THREE.CylinderGeometry(31,31,.4,72),mat(0x101a42,{roughness:.9}));p.position.y=-.2;g.add(p);
+ const r=new THREE.Mesh(new THREE.TorusGeometry(31,.14,8,96),new THREE.MeshBasicMaterial({color:0xFFC24B,transparent:true,opacity:.5}));r.rotation.x=Math.PI/2;g.add(r);
+ label(g,`Chapter ${i+1} · ${n.slice(3)}`,0,20,-10,2.2);return g});
+
+/* ---------- camera ---------- */
+const cs={t:new THREE.Vector3(0,3.5,0),th:0,ph:.48,r:42},ct={t:new THREE.Vector3(0,3.5,0),th:0,ph:.48,r:42};
+let lx=0,ly=0;const rc=new THREE.Raycaster(),mv=new THREE.Vector2(),tip=$('#tip'),P=$('#P');
+cv.addEventListener('pointermove',e=>{if(e.buttons){ct.th-=(e.clientX-lx)*.006;ct.ph=Math.max(.1,Math.min(1.35,ct.ph+(e.clientY-ly)*.005));tip.style.display='none'}
+ else{mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(pick)[0];
+  if(h){tip.textContent=h.object.userData.tip;tip.style.cssText=`display:block;left:${e.clientX+14}px;top:${e.clientY+14}px`}else tip.style.display='none'}
+ lx=e.clientX;ly=e.clientY});
+cv.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY});
+cv.addEventListener('wheel',e=>{e.preventDefault();ct.r=Math.max(14,Math.min(95,ct.r*(1+e.deltaY*.001)))},{passive:false});
+function rs(){const W=innerWidth,H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;
+ W>820?cam.setViewOffset(W,H,(P.offsetWidth+28)/2,0,W,H):cam.setViewOffset(W,H,0,P.offsetHeight/2,W,H);cam.updateProjectionMatrix()}
+addEventListener('resize',rs);
+
+/* ---------- panel helpers ---------- */
+const head=(n,nm,t,d,s,ic)=>`<div class="chap">Chapter ${n} · ${ic} ${nm}</div><h1>${t}</h1><p>${d}</p><p class="story">${s}</p>`;
+const M=(l,v,n,ic,a)=>`<div class="m ${a}"><b>${ic} ${l}</b><i>${v}</i><small>${n}</small></div>`;
+const SP=(t,b,c)=>`<div class="sp${c?' calm':''}"><h3>${t}</h3><p>${b}</p></div>`;
+const F=v=>v==null?'':typeof v==='number'?(Number.isInteger(v)?v:+v.toFixed(4)):v;
+const TB=(cols,rows)=>`<div class="tw"><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${F(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const CARD=(i,t,x)=>`<div class="sc"><div style="font-size:20px">${i}</div><b>${t}</b><p class="mu" style="margin:2px 0 0">${x}</p></div>`;
+const FT='<div class="ft"><b>⚡ EnergyWise</b><br>Smart Energy Optimizer · Machine Learning Dashboard<br>Understand energy. Make smarter decisions. 🌱</div>';
+const err=(m)=>`<div class="err">${m}</div>`;
+let tick1=null,cur=-1;const H={h:6,play:!RM};
+const dk=h=>h<=5||h>=20?1:h<7?(7-h)/2:h>=18?(h-18)/2:0;
+
+/* ---------- chapters ---------- */
+const B=[
+/* Chapter 1: Overview */
+async(g,p)=>{const D=await J('/api/overview'),hr=D.hourly,mn=Math.min(...hr),mx=Math.max(...hr);
+ const b=new THREE.Mesh(new THREE.BoxGeometry(9,6,7),mat(0x1b2750));b.position.y=3;g.add(b);
+ const rf=new THREE.Mesh(new THREE.ConeGeometry(7.4,3.6,4),mat(0x26336a));rf.position.y=7.8;rf.rotation.y=Math.PI/4;rf.scale.z=.78;g.add(rf);
+ const dr=new THREE.Mesh(new THREE.PlaneGeometry(1.6,3),new THREE.MeshBasicMaterial({color:0x0d1634}));dr.position.set(0,1.5,3.51);g.add(dr);
+ const WIN=[[-2.8,4.3,.06],[2.8,4.3,.28],[-2.8,1.9,.5],[2.8,1.9,.72]].map(([x,y,t])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2,1.8),new THREE.MeshBasicMaterial({color:0xFFE3A3,transparent:true,opacity:0,fog:false}));m.position.set(x,y,3.52);g.add(m);return{m,t}});
+ const L=new THREE.PointLight(0xFFC24B,0,45);L.position.set(0,3,10);g.add(L);
+ const RG=hr.map((v,i)=>{const a=i/24*Math.PI*2-Math.PI/2;return bar(g,Math.cos(a)*15,Math.sin(a)*15,1.5,(v-mn*.6)/(mx-mn*.6)*5,heat((v-mn)/(mx-mn)).getHex(),`${pad2(i)}:00 · ${N(v)} Wh average`)});
+ row(g,D.daily.values,{cx:0,cz:-24,w:40,H:7,t:'Daily average appliance consumption',c:t=>heat(t*1.4).getHex(),tip:(i,y)=>`${D.daily.dates[i]} · ${N(y,1)} Wh average`});
+ row(g,D.hist.counts,{cx:0,cz:25,w:30,H:3.5,t:'Consumption distribution',c:()=>C.blue,tip:(i,y)=>`${N(D.hist.edges[i])}–${N(D.hist.edges[i+1])} Wh · ${N(y)} readings`});
+ p.innerHTML=head(1,'The house: your energy at a glance','Smart Energy Overview','A friendly snapshot of household appliance consumption and daily patterns.','Meet the house we are studying. Sensors in every room measured it for months, and the numbers below tell us when it wastes the most energy.','🏠')
+ +`<div class="clock"><button id="pl" aria-label="Pause the day">❚❚</button><input id="sl" type="range" min="0" max="23.9" step=".1" value="6" aria-label="Hour of the day"><span id="ck">06:00</span></div><div class="clock" style="margin-top:0"><b id="wh">0 Wh</b><span id="tg" class="tag">Typical</span></div>`
+ +`<p class="cap">${N(D.total)} readings, one every 10 minutes, over ${D.span_days} days. Every lit window is energy being used.</p><div class="g">`
+ +M('Total readings',N(D.total),'Records in the dataset','📍','te')+M('Average usage',N(D.average,1)+' Wh','Typical appliance consumption','⚡','bl')+M('Peak usage',N(D.peak)+' Wh','Highest recorded consumption','🔥','pe')+M('Average lights',N(D.average_lights,1)+' Wh','Lighting energy use','💡','pu')+'</div>'
+ +SP('The problem: the spikes nobody sees coming',`The house uses <b>${N(D.average)} Wh</b> on a typical reading, but its highest reading reaches <b>${N(D.peak)} Wh</b>, about <b>${N(D.peak_ratio)} times</b> the average. <b>${N(D.share_high)}%</b> of all readings sit above the high-use line of ${N(D.high)} Wh. If we can forecast those moments, we can act before they happen.`)
+ +`<h2>What you see in this chapter</h2><p class="mu">Ring around the house: average use for each hour. Row behind: daily average through time. Row in front: how often each usage level appears.</p>`
+ +`<h2>How this story unfolds</h2><div class="sg">`+CARD('1️⃣','See where energy goes','Energy Analysis shows when the house peaks and what the weather has to do with it.')+CARD('2️⃣','Forecast the load','Prediction turns sensor readings into an estimate of appliance use.')+CARD('3️⃣','Act on the result','The Smart Energy Plan suggests practical steps for the moment you are in.')+CARD('4️⃣','Trust the model','Model Comparison shows how each algorithm performed on data it had never seen.')+'</div>'
+ +SP('Explore at your own pace','Use Energy Analysis to discover patterns, Prediction to estimate consumption, and Model Comparison to review machine learning performance.',1);
+ const sl=p.querySelector('#sl'),pl=p.querySelector('#pl'),ck=p.querySelector('#ck'),wh=p.querySelector('#wh'),tg=p.querySelector('#tg');
+ const vAt=h=>{const i=Math.floor(h)%24,j=(i+1)%24;return hr[i]+(hr[j]-hr[i])*(h-Math.floor(h))};
+ const bt=()=>{pl.textContent=H.play?'❚❚':'▶'};
+ pl.onclick=()=>{H.play=!H.play;bt()};sl.oninput=()=>{H.play=false;H.h=+sl.value;bt()};bt();
+ tick1=dt=>{if(cur!==0)return;if(H.play){H.h=(H.h+dt*1.35)%24;sl.value=H.h}
+  const h=H.h,v=vAt(h),l=mx>mn?Math.max(0,Math.min(1,(v-mn)/(mx-mn))):0,d=dk(h),bo=.45+.55*d;
+  WIN.forEach(w=>w.m.material.opacity=Math.max(.1,Math.min(1,(l-w.t)/.18+.15))*bo);L.intensity=.2+l*2.4*(.3+.7*d);
+  RG.forEach((m,i)=>m.material.emissiveIntensity=i===Math.floor(h)?1.1:.25);
+  const day=h>=6&&h<18,q=day?(h-6)/12:(h>=18?h-18:h+6)/12;sun.position.set(-34+68*q,6+28*Math.sin(Math.PI*q),-70);sun.material.color.set(day?0xFFD36B:0xE8EEFF);
+  ck.textContent=pad2(Math.floor(h))+':'+pad2(Math.floor((h%1)*6)*10);wh.textContent=Math.round(v)+' Wh';
+  const k=l>.78?['Peak hours','var(--em)']:l<.22?['Quiet hours','var(--te)']:['Typical','var(--am)'];tg.textContent=k[0];tg.style.color=k[1]}},
+
+/* Chapter 2: Energy Analysis */
+async(g,p)=>{const D=await J('/api/analysis'),z=D.heat.z,mz=Math.max(...z.flat().filter(v=>v!=null)),S=D.scatter;
+ z.forEach((rw,d)=>rw.forEach((v,h)=>v!=null&&bar(g,(h-11.5)*1.15,(d-3)*1.5,.95,v/mz*6,heat(v/mz).getHex(),`${D.heat.days[d]} at ${h}:00 · ${N(v,1)} Wh average`,1.1)));
+ label(g,'When the waste hides: brighter means more energy',0,8,-5.5,1.1);
+ row(g,D.hist.counts,{cx:0,cz:14,w:28,H:4,t:'Consumption distribution',c:()=>C.purple,tip:(i,y)=>`${N(D.hist.edges[i])}–${N(D.hist.edges[i+1])} Wh · ${N(y)} readings`});
+ const x0=Math.min(...S.x),x1=Math.max(...S.x),y1=Math.max(...S.y),pos=new Float32Array(S.x.length*3),cl=new Float32Array(S.x.length*3);
+ S.x.forEach((x,i)=>{const t=S.y[i]/y1,c=heat(t*2.2);pos.set([(x-x0)/(x1-x0)*26-13,t*10+.3,-15+Math.random()*1.5],i*3);cl.set([c.r,c.g,c.b],i*3)});
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));gg.setAttribute('color',new THREE.BufferAttribute(cl,3));
+ g.add(new THREE.Points(gg,new THREE.PointsMaterial({size:.22,vertexColors:true,transparent:true,opacity:.75})));
+ label(g,'Kitchen temperature (x) vs appliance consumption (y)',0,12.8,-15,1.1);
+ const bx=D.box,pk=pad2(D.peak_hour),lw=pad2(D.low_hour);
+ p.innerHTML=head(2,'The problem: understand the patterns','Energy Analysis','Explore when energy is used and how environmental conditions relate to consumption.',"Waste is rarely random. It hides in certain hours, certain days and certain conditions. Let's find them.",'🔍')
+ +'<div class="g">'+M('Busiest hour',pk+':00','Highest average consumption','⏰','pe')+M('Quietest hour',lw+':00','Lowest average consumption','🌙','bl')+M('Average consumption',N(D.average,1)+' Wh','Across all observations','⚡','te')+'</div>'
+ +SP('The diagnosis',`At <b>${pk}:00</b> the house uses on average <b>${N(D.busiest_value)} Wh</b>, about <b>${N(D.busiest_value/D.quietest_value,1)} times</b> what it uses at <b>${lw}:00</b> (${N(D.quietest_value)} Wh). That gap is where smarter scheduling pays off.`)
+ +'<h2>Consumption spread</h2><p class="cap">Box plot values, with outliers counted outside the whiskers.</p>'+TB(['Min','Q1','Median','Q3','Max','Outliers'],[[bx.min,bx.q1,bx.median,bx.q3,bx.max,bx.outliers.length]])
+ +'<h2>Environmental Impact</h2><p class="mu">Explore how kitchen temperature relates to appliance energy consumption.</p><div class="g">'
+ +M('Temperature correlation',D.correlation.toFixed(3),'Linear relationship indicator','🌡️','bl')+M('Average consumption',N(D.average,1)+' Wh','Mean energy use','⚡','te')+M('Total observations',N(D.total),'Data points in this chart','📍','pu')+'</div>'
+ +SP('💡 How to read this chart?','Each dot is one reading. Color shows consumption level: cooler colors are lower, warmer colors are higher.',1)},
+
+/* Chapter 3: Prediction (34-Feature Extra Trees Regressor) */
+async(g,p)=>{
+ const hd=head(
+  3,
+  'The forecast and fix: try a smart estimate',
+  'Energy Consumption Prediction',
+  'Adjust key building sensors and time context to forecast appliance load using our 34-feature Extra Trees model.',
+  'Now we look ahead. Give the model what the sensors say, see where the house lands, and get a smart optimization plan.',
+  '🔮'
+ );
+
+ const S=await J('/api/predict/schema');
+ if(S.error){p.innerHTML=hd+err(S.error);return;}
+
+ const now=new Date();
+ const defaultHour=now.getHours();
+ const defaultDow=(now.getDay()+6)%7;
+ let showAll=false;
+ const savedVals={};
+ S.all_features.forEach(f=>{savedVals[f.key]=f.default;});
+
+ let gg;
+ const gauge=(pred,lc)=>{
+  if(gg)g.remove(gg);
+  gg=new THREE.Group();
+  g.add(gg);
+
+  const mx=Math.max((pred||0)*1.15,S.high*1.8,1);
+  const k=12/mx;
+
+  [
+   [0,S.low,C.teal,`Low · below ${N(S.low)} Wh`],
+   [S.low,S.high,C.yellow,`Normal · ${N(S.low)}–${N(S.high)} Wh`],
+   [S.high,mx,C.ember,`High · above ${N(S.high)} Wh`]
+  ].forEach(([a,b,c,n])=>{
+   const m=new THREE.Mesh(
+    new THREE.CylinderGeometry(4,4,(b-a)*k,48,1,true),
+    new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.24,side:THREE.DoubleSide})
+   );
+   m.position.y=(a+b)/2*k;
+   gg.add(m);
+   label(gg,n,11,(a+b)/2*k,0,.9);
+  });
+
+  if(pred!=null){
+   const h=Math.max(pred,0)*k;
+   const m=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.7,1.7,h,32),
+    mat(lc,{emissive:lc,emissiveIntensity:.6})
+   );
+   m.position.y=h/2;
+   gg.add(m);
+   label(gg,N(pred,1)+' Wh',0,h+1.6,0,1.5);
+  }
+ };
+
+ gauge();
+
+ p.innerHTML=hd
+ +SP(
+  `🧠 Active Engine: ${S.model_label}`,
+  'Enter the primary sensors below (secondary sensors auto-fill from dataset medians, and 8 temporal/thermal physics features are computed automatically).',
+  1
+ )
+ +'<form id="fm">'
+ +'<h2>Time & schedule context</h2>'
+ +'<div class="f">'
+ +'<label>Day of week<select name="day_of_week">'
+ +DAY_NAMES.map((d,i)=>`<option value="${i}" ${i===defaultDow?'selected':''}>${d}</option>`).join('')
+ +'</select></label>'
+ +'<label>Hour of day<select name="hour">'
+ +Array.from({length:24},(_,i)=>`<option value="${i}" ${i===defaultHour?'selected':''}>${pad2(i)}:00</option>`).join('')
+ +'</select></label>'
+ +'</div>'
+ +'<h2>Sensor readings</h2>'
+ +'<div class="f" id="sensorFields"></div>'
+ +'<button type="button" class="bt-sec" id="toggleSensors">⚙️ Show all 25 raw sensors (Advanced)</button>'
+ +'<button class="bt" type="submit">✨ Predict energy consumption</button>'
+ +'</form>'
+ +'<div id="rs"></div>'
+ +'<h2>Everyday fixes worth keeping in mind</h2>'
+ +'<p class="mu">General habits that tend to lower household load. They are ideas to try, not promised savings.</p>'
+ +'<div class="sg">'
+ +CARD('💡','Light only what you use','Switch off lights in empty rooms and prefer LED bulbs.')
+ +CARD('⏰','Spread the load','Avoid running several heavy appliances in the same hour.')
+ +CARD('🔌','Cut standby power','Unplug chargers and idle devices where it is safe to do so.')
+ +CARD('🌡️','Work with the weather','Use shading and ventilation before reaching for extra heating or cooling.')
+ +'</div>';
+
+ const renderSensors=()=>{
+  const list=showAll?S.all_features:S.key_features;
+  p.querySelector('#sensorFields').innerHTML=list.map(f=>`
+   <label>${f.label}
+    <input name="${f.key}" type="number" step="0.1" value="${Number(savedVals[f.key]).toFixed(2)}" required>
+   </label>
+  `).join('');
+  p.querySelector('#toggleSensors').textContent=showAll
+   ?'🔽 Collapse to 10 key sensors'
+   :`⚙️ Show all ${S.all_features.length} raw sensors (Advanced)`;
+ };
+
+ renderSensors();
+
+ p.querySelector('#toggleSensors').onclick=()=>{
+  new FormData(p.querySelector('#fm')).forEach((v,k)=>{
+   if(k in savedVals)savedVals[k]=Number(v);
+  });
+  showAll=!showAll;
+  renderSensors();
+ };
+
+ p.querySelector('#fm').onsubmit=async e=>{
+  e.preventDefault();
+  const body={};
+  new FormData(e.target).forEach((v,k)=>{
+   body[k]=Number(v);
+   if(k in savedVals)savedVals[k]=Number(v);
+  });
+
+  const rs=p.querySelector('#rs');
+  rs.innerHTML='<p class="mu">Running 34-feature prediction...</p>';
+
+  const d=await J('/api/predict',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(body)
+  });
+
+  if(d.error){rs.innerHTML=err(d.error);return;}
+
+  const lc={Low:C.teal,Normal:C.yellow,High:C.ember}[d.level];
+  gauge(d.prediction,lc);
+
+  const diffSign=d.diff_vs_baseline>=0?'+':'';
+  const eng=d.engineered_summary||{};
+
+  rs.innerHTML=
+   `<div class="sc" style="margin-top:14px">
+    <div class="cap">Your estimated consumption</div>
+    <div class="big">${N(d.prediction,2)}</div>
+    <div>Watt-hours (Wh)</div>
+    <p class="cap" style="margin-top:6px">Hourly baseline at ${pad2(body.hour)}:00: <b>${N(d.baseline_wh,1)} Wh</b> (${diffSign}${N(d.diff_vs_baseline,1)} Wh)</p>
+    <div class="pills">
+     <span class="pill">🏠 Indoor Avg: ${eng.T_indoor_mean}°C</span>
+     <span class="pill">🌡️ ΔT In–Out: ${eng.temp_diff}°C</span>
+     <span class="pill">${eng.is_weekend?'📅 Weekend':'💼 Weekday'}</span>
+    </div>
+   </div>`
+   +SP(
+    `${d.icon} Consumption status: ${d.level}`,
+    d.message+(d.gap!=null
+     ?`<br>To fall back inside the typical range, this estimate would need to drop by about <b>${N(d.gap)} Wh</b>.`
+     :''),
+    d.level!=='High'
+   )
+   +'<h2>Your Smart Energy Plan</h2>'
+   +'<p class="mu">Personalized practical actions based on the prediction and the readings you entered.</p>'
+   +'<div class="sg">'
+   +d.recommendations.map(r=>CARD(r.icon,r.title,r.text)).join('')
+   +'</div>'
+   +'<p class="cap">Note: The model estimates total appliance consumption using 34 engineered features; recommendations are context-based suggestions derived from dataset distributions.</p>';
+ };
+},
+
+/* Chapter 4: Model Comparison */
+async(g,p)=>{const D=await J('/api/models'),cp=D.comparison,rc=cp&&cp.records,ap=D.actual_vs_predicted;let h='';
+ if(rc){
+  const by=(k,a)=>[...rc].sort((x,y)=>a?x[k]-y[k]:y[k]-x[k]);
+  const r2=by('R2 Score'),rm=by('RMSE (Wh)',1);
+  const nm=a=>a.map(r=>r.Algorithm.replace(' Regressor','').replace(' Regression',''));
+  const mr=Math.max(...rm.map(r=>r['RMSE (Wh)']));
+  row(g,r2.map(r=>r['R2 Score']),{cx:-16,cz:11,w:15,H:6,max:1,t:'R² score by algorithm',lab:nm(r2),c:(t,i)=>i?C.blue:C.yellow,tip:i=>`${r2[i].Algorithm} · R² ${r2[i]['R2 Score']}`});
+  row(g,rm.map(r=>r['RMSE (Wh)']),{cx:0,cz:11,w:15,H:6,max:mr,t:'RMSE (Wh) by algorithm',lab:nm(rm),c:(t,i)=>i?C.ember:C.yellow,tip:i=>`${rm[i].Algorithm} · RMSE ${rm[i]['RMSE (Wh)']} Wh`});
+  const ch=D.champion;
+  h=SP(`The strongest brain: ${ch.Algorithm}`,`Trained on 34 engineered features, it explains <b>${N(ch['R2 Score']*100,1)}%</b> of the variation in appliance use (R² ${ch['R2 Score'].toFixed(4)}) with an average miss of <b>${N(ch['MAE (Wh)'],2)} Wh</b>. This is the model powering the Prediction chapter.`,1)+TB(cp.columns,cp.rows);
+ }
+ else h=err('Model comparison data unavailable.');
+
+ if(D.importance){
+  const im=D.importance;
+  row(g,im.map(r=>r.Importance),{cx:16,cz:11,w:14,H:6,t:'Top 10 Extra Trees feature importances',c:t=>heat(t*1.3).getHex(),tip:i=>`${im[i].Feature} · ${im[i].Importance.toFixed(4)}`});
+ }
+ const ht=D.hist,hm=Math.max(...ht.counts,...ht.kde);
+ row(g,ht.counts,{cx:-12,cz:-1,w:22,H:5,max:hm,t:'Distribution of appliances energy usage',c:()=>C.teal,tip:(i,y)=>`${N(ht.edges[i])}–${N(ht.edges[i+1])} Wh · ${N(y)} readings`});
+ tube(g,ht.kde.map((v,i)=>new THREE.Vector3(-23+i/(ht.kde.length-1)*22,v/hm*5+.15,1.6)),C.yellow);
+ const co=D.correlations,cm=Math.max(...co.map(c=>Math.abs(c.value)));
+ row(g,co.map(c=>c.value),{cx:14,cz:-1,w:24,H:5,max:cm,t:'Feature correlations with Appliances (red is negative)',c:(t)=>t<0?C.ember:C.teal,tip:i=>`${co[i].feature} · ${co[i].value.toFixed(3)}`});
+ if(ap){
+  const mx=Math.max(...ap.actual,...ap.predicted);
+  const ln=(a,z,c)=>tube(g,a.map((v,i)=>new THREE.Vector3(i/(a.length-1)*34-17,v/mx*8+.2,z)),c);
+  ln(ap.actual,-17,C.blue);ln(ap.predicted,-15,C.yellow);
+  label(g,'Actual (blue) vs Extra Trees predicted (yellow)',0,10.5,-16,1.1);
+ }
+ p.innerHTML=head(4,'The brain: model evaluation','Model Comparison','Compare 5 machine learning models trained on 34 engineered features','Before we trust a forecast, we check how each algorithm did on unseen test data.','🧠')+h
+ +'<h2>What you see in this chapter</h2><p class="mu">Front row: R² and RMSE across all 5 algorithms, then the ten strongest Extra Trees features. Middle row: appliance usage distribution and feature correlations. Back: actual vs predicted energy usage on 150 test samples. Hover any bar for its value.</p>'},
+
+/* Chapter 5: Dataset Explorer */
+async(g,p)=>{const D=await J('/api/dataset');let hg;
+ const draw=async c=>{const r=await J('/api/hist?col='+encodeURIComponent(c)),t=r.hist;if(hg){pick=pick.filter(m=>!hg.children.includes(m));g.remove(hg)}hg=new THREE.Group();g.add(hg);
+  row(hg,t.counts,{cx:0,cz:0,w:32,H:10,t:'Distribution of '+c,c:()=>C.teal,tip:(i,y)=>`${N(t.edges[i],2)} to ${N(t.edges[i+1],2)} · ${N(y)} readings`})};
+ await draw(D.numeric_columns[0]);
+ p.innerHTML=head(5,'The archive: get to know your data','Dataset Explorer','Browse the energy readings, review data quality, and inspect engineered features.','Every chart in this story comes from the table below. Open it, browse it, and explore any variable in 3D.','🗂️')
+ +'<div class="g">'+M('Rows',N(D.rows),'Recorded observations','📄','te')+M('Columns',D.columns,'Raw + engineered variables','🧩','bl')+M('Missing values',N(D.missing_total),'Across the dataset','🔎','pe')+'</div>'
+ +'<h2>Explore a variable</h2><p class="mu">Choose any raw or engineered column to render its distribution in the 3D archive.</p><select id="sel" aria-label="Select a feature">'+D.numeric_columns.map(c=>`<option>${c}</option>`).join('')+'</select>'
+ +'<h2>Dataset preview</h2><p class="mu">Use the table to browse the first 100 observations.</p>'+TB(D.preview.columns,D.preview.rows)
+ +'<h2>Statistical summary</h2><p class="mu">A quick overview of numeric variables.</p>'+TB(D.describe.columns,D.describe.rows)
+ +'<h2>Missing values</h2><p class="mu">Check data completeness across all columns.</p>'+TB(D.missing.columns,D.missing.rows);
+ p.querySelector('#sel').onchange=e=>draw(e.target.value)}
+];
+
+/* ---------- navigation ---------- */
+const nav=$('#nav'),pan=[];nav.innerHTML='<span class="br">⚡ EnergyWise</span>';
+NAV.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(i);nav.appendChild(b)});
+async function go(i){cur=i;[...nav.querySelectorAll('button')].forEach((b,k)=>b.classList.toggle('on',k===i));
+ ct.t.set(i*70,3.5,0);ct.th=0;ct.ph=.48;ct.r=DIST[i];P.scrollTop=0;
+ if(!pan[i]){const d=document.createElement('div');d.innerHTML='<p class="mu">Loading the data…</p>';P.replaceChildren(d);
+  try{await B[i](ST[i],d);d.insertAdjacentHTML('beforeend',FT);pan[i]=d}
+  catch(e){d.innerHTML=err('<b>Could not load this chapter.</b><br>Start the backend with <code>python server.py</code> and open <code>http://127.0.0.1:5000</code>.<br><small>'+e+'</small>')}
+  if(cur===i)P.replaceChildren(d)}
+ else P.replaceChildren(pan[i])}
+addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowRight')go(Math.min(4,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
+
+/* ---------- render loop ---------- */
+const NIGHT=new THREE.Color(0x0a1030),DAY=new THREE.Color(0x3e6fb4),SK=new THREE.Color(0x0a1030),tg=new THREE.Color(),clk=new THREE.Clock(),f=RM?1:.07;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.1);
+ for(const k of['th','ph','r'])cs[k]+=(ct[k]-cs[k])*f;cs.t.lerp(ct.t,f);
+ cam.position.set(cs.t.x+cs.r*Math.sin(cs.th)*Math.cos(cs.ph),cs.t.y+cs.r*Math.sin(cs.ph),cs.t.z+cs.r*Math.cos(cs.th)*Math.cos(cs.ph));cam.lookAt(cs.t);
+ const d=cur===0?dk(H.h):.85;tg.copy(DAY).lerp(NIGHT,d);SK.lerp(tg,.05);sc.background.copy(SK);sc.fog.color.copy(SK);stars.material.opacity=d;sun.visible=cur===0;
+ if(tick1)tick1(dt);R.render(sc,cam)}
+rs();go(0);loop();
+</script></body></html>
